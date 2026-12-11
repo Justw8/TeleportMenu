@@ -97,6 +97,7 @@ tpm.Hearthstones = {
 	[265100] = true, -- Corewarden's Hearthstone
 	[281136] = true, -- Hiveborne Hearthstone
 	[281615] = true, -- Shadeweaver's Hearthstone
+	[288912] = true, -- Wood-Cursed Hearthstone
 }
 
 function tpm:GetAvailableHearthstoneToys()
