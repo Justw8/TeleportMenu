@@ -162,6 +162,7 @@ local shortNames = {
 	[344587] = L["Oribos"],
 	[395277] = L["Valdrakken"],
 	[446540] = L["Dornogal"],
+	[1259190] = L["Silvermoon City"], -- Midnight
 	-- Mage portals
 	[10059] = L["Stormwind"],
 	[11416] = L["Ironforge"],
