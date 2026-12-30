@@ -37,6 +37,7 @@ local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side) --
 	local flyOutButton
 	if next(flyOutButtonsPool) then
 		flyOutButton = table.remove(flyOutButtonsPool)
+		flyOutButton.inPool = false
 	else
 		flyOutButton = CreateFrame("Button", nil, side == "LEFT" and TeleportMeButtonsFrameLeft or TeleportMeButtonsFrameRight, "SecureActionButtonTemplate")
 
@@ -46,6 +47,10 @@ local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side) --
 		end
 
 		function flyOutButton:Recycle()
+			if self.inPool then
+				return
+			end
+			self.inPool = true
 			self:ClearAllPoints()
 			self:SetFlyOutFrame(nil)
 			self:Hide()
@@ -130,10 +135,15 @@ local function createFlyOutFrame(side, key)
 	local flyOutFrame
 	if next(flyOutFramesPool) then
 		flyOutFrame = table.remove(flyOutFramesPool)
+		flyOutFrame.inPool = false
 	else
 		flyOutFrame = CreateFrame("Frame", "FlyOutFrame" .. #flyOutFrames + 1)
 
 		function flyOutFrame:Recycle()
+			if self.inPool then
+				return
+			end
+			self.inPool = true
 			self.key = nil
 			self:ClearAllPoints()
 			self:Hide()

@@ -196,8 +196,7 @@ local shortNames = {
 local tpTable = {
 	-- Hearthstones
 	{ id = 6948, type = "item", hearthstone = true }, -- Hearthstone
-	{ id = 1233637, type = "housing", faction = "Alliance"}, -- Teleport Home (Alliance House)
-	{ id = 1233637, type = "housing", faction = "Horde"}, -- Teleport Home (Horde House)
+	{ id = 1233637, type = "housing" }, -- Teleport Home (one button per house)
 	{ id = 556, type = "spell" }, -- Astral Recall (Shaman)
 	{ id = 110560, type = "toy", quest = { 34378, 34586 } }, -- Garrison Hearthstone
 	{ id = 140192, type = "toy", quest = { 44184, 44663 } }, -- Dalaran Hearthstone
@@ -318,29 +317,36 @@ function tpm:SetRandomHearthstoneOnButton(button)
 end
 
 function tpm:updateHearthstone()
-	local hearthstoneButton = TeleportMeButtonsFrameLeft.hearthstoneButton
+	local hearthstoneButton = TeleportMeButtonsFrameLeft and TeleportMeButtonsFrameLeft.hearthstoneButton
+	if not hearthstoneButton then -- Not created yet, e.g. when the menu hasn't been opened
+		return
+	end
 	if MasqueGroup then
 		MasqueGroup:RemoveButton(hearthstoneButton)
 	end
-	if not hearthstoneButton then
-		return
+
+	local hearthstone = db["Teleports:Hearthstone"]
+	if hearthstone == "rng" and #tpm:GetRandomHearthstonePool() == 0 then
+		hearthstone = "none" -- No toys to pick from, use the regular hearthstone
 	end
 
-	if db["Teleports:Hearthstone"] == "rng" then
+	-- buttonType and id drive the button's tooltip and cooldown. Don't override its scripts here: buttons are
+	-- reused, so a changed script would end up on another teleport.
+	if hearthstone == "rng" then
+		hearthstoneButton.buttonType = "toy"
 		hearthstoneButton.pendingIconItem = nil -- Drop any pending toy icon load so it can't overwrite the random icon
 		hearthstoneButton.icon:SetTexture(1669494) -- misc_rune_pvp_random
 		hearthstoneButton:SetAttribute("type", "toy")
 		tpm:SetRandomHearthstoneOnButton(hearthstoneButton)
-	elseif db["Teleports:Hearthstone"] == "disabled" then
+	elseif hearthstone == "disabled" then
 		hearthstoneButton:Hide()
 		return
-	elseif db["Teleports:Hearthstone"] ~= "none" then
-		tpm.SecureButton:SetTextureByItemId(hearthstoneButton, db["Teleports:Hearthstone"])
+	elseif hearthstone ~= "none" then
+		tpm.SecureButton:SetTextureByItemId(hearthstoneButton, hearthstone)
 		hearthstoneButton:SetAttribute("type", "toy")
-		hearthstoneButton:SetAttribute("toy", db["Teleports:Hearthstone"])
-		hearthstoneButton:SetScript("OnEnter", function(s)
-			tpm.Tooltip:Set(s, "toy", db["Teleports:Hearthstone"], true)
-		end)
+		hearthstoneButton:SetAttribute("toy", hearthstone)
+		hearthstoneButton.buttonType = "toy"
+		hearthstoneButton.id = hearthstone
 	else
 		if C_Item.GetItemCount(6948) == 0 then
 			print(APPEND .. L["No Hearthtone In Bags"])
@@ -350,9 +356,8 @@ function tpm:updateHearthstone()
 		tpm.SecureButton:SetTextureByItemId(hearthstoneButton, 6948)
 		hearthstoneButton:SetAttribute("type", "item")
 		hearthstoneButton:SetAttribute("item", "item:6948")
-		hearthstoneButton:SetScript("OnEnter", function(s)
-			tpm.Tooltip:Set(s, "item", 6948, true)
-		end)
+		hearthstoneButton.buttonType = "item"
+		hearthstoneButton.id = 6948
 	end
 
 	local zoomFactor = tpm.TEXTURE_SCALE
@@ -413,28 +418,31 @@ local function createAnchors()
 
 	for _, teleport in ipairs(tpTable) do
 		local showHearthstone = db["Teleports:Hearthstone"] ~= "disabled"
-		local texture
 		local known
+		-- Copies, so a hearthstone overwrite doesn't stick in tpTable when the setting changes
+		local teleportType, teleportId = teleport.type, teleport.id
 
 		-- Checks and overwrites
-		if showHearthstone and teleport.hearthstone and db["Teleports:Hearthstone"] ~= "none" then -- Overwrite main HS with user set HS
-			tpm:DebugPrint("Overwriting main HS with user set HS")
-			teleport.type = "toy"
-			known = true
-			if db["Teleports:Hearthstone"] == "rng" then
-				texture = 1669494 -- misc_rune_pvp_random
-				teleport.id = tpm:GetRandomHearthstone()
-				-- Toy data can briefly be unavailable (e.g. during a loading screen), leaving nothing to
-				-- pick from. Skip the button then; it's rebuilt on the next TOYS_UPDATED.
-				known = teleport.id ~= nil
-			else
-				teleport.id = db["Teleports:Hearthstone"]
+		if teleport.hearthstone and not showHearthstone then
+			known = false -- Don't create it at all, a hidden button would leave a gap
+		elseif teleport.hearthstone and db["Teleports:Hearthstone"] ~= "none" then -- Overwrite main HS with user set HS
+			local toyId = db["Teleports:Hearthstone"]
+			if toyId == "rng" then
+				-- Nothing to pick from when the player has no hearthstone toys, or when toy data is briefly
+				-- unavailable (e.g. during a loading screen). The regular hearthstone is used then.
+				toyId = tpm:GetRandomHearthstone()
 			end
-			tpm:DebugPrint("Overwrite Info:", known, teleport.id, teleport.type, texture)
-		elseif teleport.type == "item" and C_Item.GetItemCount(teleport.id) > 0 then
+			if toyId then
+				teleportType, teleportId = "toy", toyId
+				known = true
+			else
+				known = C_Item.GetItemCount(teleportId) > 0
+			end
+			tpm:DebugPrint("Overwrite Info:", known, teleportId, teleportType)
+		elseif teleportType == "item" and C_Item.GetItemCount(teleportId) > 0 then
 			known = true
 		elseif
-			teleport.type == "toy" and PlayerHasToy(teleport.id --[[@as integer]])
+			teleportType == "toy" and PlayerHasToy(teleportId --[[@as integer]])
 		then
 			if teleport.quest then
 				known = tpm:checkQuestCompletion(teleport.quest)
@@ -442,7 +450,7 @@ local function createAnchors()
 				known = true
 			end
 		elseif
-			teleport.type == "spell" and IsSpellKnown(teleport.id --[[@as integer]])
+			teleportType == "spell" and IsSpellKnown(teleportId --[[@as integer]])
 		then
 			known = true
 		end
@@ -452,9 +460,9 @@ local function createAnchors()
 		end
 
 		-- Create Stuff
-		if known and (teleport.type == "toy" or teleport.type == "item" or teleport.type == "spell" or (showHearthstone and teleport.hearthstone)) then
+		if known and (teleportType == "toy" or teleportType == "item" or teleportType == "spell" or (showHearthstone and teleport.hearthstone)) then
 			tpm:DebugPrint(teleport.hearthstone)
-			local button = tpm.SecureButton:Create(buttonsFrameLeft, teleport.type, nil, teleport.id --[[@as integer]], teleport.hearthstone)
+			local button = tpm.SecureButton:Create(buttonsFrameLeft, teleportType, nil, teleportId --[[@as integer]], teleport.hearthstone)
 			local yOffset = -globalHeight * buttonsFrameLeft:GetButtonAmount()
 			button:SetPoint("LEFT", buttonsFrameLeft, "TOPRIGHT", 0, yOffset)
 			if teleport.hearthstone then -- store to replace item later
@@ -462,9 +470,8 @@ local function createAnchors()
 			end
 			buttonsFrameLeft:IncrementButtons()
 		elseif teleport.type == "housing" and C_Housing and C_Housing.HasHousingExpansionAccess() then
-			local playerFaction = UnitFactionGroup("player")
-			if tpm.Housing:HasAPlot() and tpm.Housing:GetActiveHousingButtons() == 0 and (#houseData == 1 or playerFaction == teleport.faction) then -- only 1 house for now, fix more
-				local button = tpm.Housing:CreateSecureHousingButton(teleport.faction)
+			for _, houseInfo in ipairs(tpm.Housing:GetHouses()) do
+				local button = tpm.Housing:CreateSecureHousingButton(houseInfo)
 				button:SetParent(buttonsFrameLeft)
 				local yOffset = -globalHeight * buttonsFrameLeft:GetButtonAmount()
 				button:SetPoint("LEFT", buttonsFrameLeft, "TOPRIGHT", 0, yOffset)
@@ -535,6 +542,9 @@ function tpm:ReloadFrames()
 end
 
 function tpm:CloseMainMenu()
+	if InCombatLockdown() then -- Addons can't close the menu in combat, trying shows an "action blocked" message
+		return
+	end
 	local db = tpm:GetOptions()
 	if db["General:AutoClose"] and GameMenuFrame:IsShown() then
 		HideUIPanel(GameMenuFrame)
@@ -622,6 +632,7 @@ function tpm:Setup()
 		and db["Teleports:Hearthstone"] ~= "rng"
 		and db["Teleports:Hearthstone"] ~= "none"
 		and db["Teleports:Hearthstone"] ~= "disabled"
+		and #tpm.AvailableHearthstones > 0 -- None at all likely means the toy data isn't loaded yet, so don't reset
 		and not PlayerHasToy(db["Teleports:Hearthstone"] --[[@as integer]])
 	then
 		print(APPEND .. L["Hearthone Reset Error"]:format(db["Teleports:Hearthstone"]))
@@ -629,7 +640,10 @@ function tpm:Setup()
 		tpm:updateHearthstone()
 	end
 
-	hooksecurefunc("ToggleGameMenu", tpm.ReloadFrames)
+	-- Not a ToggleGameMenu hook, since the micro menu button opens the menu without calling that
+	GameMenuFrame:HookScript("OnShow", function()
+		tpm:ReloadFrames()
+	end)
 end
 
 -- Event Handlers

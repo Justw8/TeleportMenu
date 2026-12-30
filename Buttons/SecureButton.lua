@@ -131,10 +131,15 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 
 	if next(secureButtonsPool) then
 		button = table.remove(secureButtonsPool)
+		button.inPool = false
 	else
 		button = CreateFrame("Button", nil, nil, "SecureActionButtonTemplate")
 
 		function button:Recycle()
+			if self.inPool then -- Adding it twice would hand out the same button twice
+				return
+			end
+			self.inPool = true
 			self.buttonType = nil
 			self.id = nil
 			self.hearthstone = nil

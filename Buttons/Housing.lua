@@ -17,13 +17,39 @@ local MasqueGroup = MSQ and MSQ:Group(L["ADDON_NAME"])
 
 local housingButtonsPool = {}
 local activeHousingButtons = {}
+local houseData = {} -- Filled by PLAYER_HOUSE_LIST_UPDATED, which can arrive after the menu is first opened
+
+-- House data has no faction, but each faction has its own neighborhood zone
+local FACTION_CREST_BY_MAP = {
+	[2351] = "questportraiticon-horde", -- Razorwind Shores
+	[2352] = "questportraiticon-alliance", -- Founder's Point
+}
+local CREST_ASPECT_RATIO = 0.875 -- Width / height of the crest art
 
 --------------------------------------
 -- Functions
 --------------------------------------
 
-function Housing:CanReturn()
-	return C_HousingNeighborhood.CanReturnAfterVisitingHouse()
+-- Whether the button for this house should bring you back instead. Like the housing dashboard, that's only
+-- for a house in the neighborhood you're in, so your other house can still be teleported to.
+local function canReturnFrom(houseInfo)
+	if not C_HousingNeighborhood.CanReturnAfterVisitingHouse() then
+		return false
+	end
+	local currentNeighborhoodGUID = C_Housing.GetCurrentNeighborhoodGUID()
+	return currentNeighborhoodGUID ~= nil and currentNeighborhoodGUID == houseInfo.neighborhoodGUID
+end
+
+-- Shows the crest of the house's faction in the corner of the button, or nothing if it's unknown
+local function updateFactionCrest(button, houseInfo, buttonSize)
+	local mapID = houseInfo.neighborhoodGUID and C_Housing.GetUIMapIDForNeighborhood(houseInfo.neighborhoodGUID)
+	local atlas = mapID and FACTION_CREST_BY_MAP[mapID]
+	if atlas then
+		local height = buttonSize / 2
+		button.factionCrest:SetAtlas(atlas)
+		button.factionCrest:SetSize(height * CREST_ASPECT_RATIO, height)
+	end
+	button.factionCrest:SetShown(atlas ~= nil)
 end
 
 local function setToolTip(self)
@@ -33,8 +59,20 @@ local function setToolTip(self)
 	local yOffset = globalHeight / 2
 	GameTooltip:SetPoint("BOTTOMLEFT", TeleportMeButtonsFrameRight, "TOPRIGHT", 0, yOffset)
 
-	local text = Housing:CanReturn() and _G.HOUSING_DASHBOARD_RETURN or _G.HOUSING_DASHBOARD_TELEPORT_TO_PLOT
+	local text = self.canReturn and _G.HOUSING_DASHBOARD_RETURN or _G.HOUSING_DASHBOARD_TELEPORT_TO_PLOT
 	GameTooltip:SetText(text, 1, 1, 1)
+	-- Tells the buttons apart when you have more than one house
+	local houseInfo = self.houseInfo
+	local houseName = strtrim(houseInfo.houseName or "")
+	-- An unnamed house is called "<plot> <neighborhood>", which the lines below already say
+	local defaultName = strtrim(_G.HOUSING_HOUSE_NAME_FORMAT:format(houseInfo.plotID, houseInfo.neighborhoodName or ""))
+	if houseName ~= "" and houseName ~= defaultName and houseName ~= tostring(houseInfo.plotID) then
+		GameTooltip:AddLine(houseName)
+	end
+	GameTooltip:AddLine(_G.HOUSING_PLOT_NUMBER:format(houseInfo.plotID))
+	if houseInfo.neighborhoodName then
+		GameTooltip:AddLine(houseInfo.neighborhoodName)
+	end
 
 	GameTooltip:Show()
 end
@@ -47,7 +85,7 @@ local function createCooldownFrame(frame)
 	cooldownFrame:SetAllPoints()
 
 	function cooldownFrame:CheckCooldown()
-		if Housing:CanReturn() then
+		if frame.canReturn then
 			self:Clear() -- this has no CD
 			return
 		end
@@ -66,14 +104,8 @@ local function createCooldownFrame(frame)
 	return cooldownFrame
 end
 
-function Housing:CreateSecureHousingButton(tpInfo)
-	local button, houseInfo = nil, nil
-
-	if #houseData == 1 or tpInfo.faction == "alliance" then
-		houseInfo = houseData[1]
-	else -- horde if 2
-		houseInfo = houseData[2]
-	end
+function Housing:CreateSecureHousingButton(houseInfo)
+	local button
 
 	if next(housingButtonsPool) then
 		button = table.remove(housingButtonsPool)
@@ -111,19 +143,22 @@ function Housing:CreateSecureHousingButton(tpInfo)
 		end)
 
 		button:SetScript("OnShow", function(self)
-			if not Housing:CanReturn() then
-				self.cooldownFrame:CheckCooldown()
-			end
+			self.cooldownFrame:CheckCooldown()
 		end)
 
 		-- Icon
 		button.icon = button:CreateTexture(nil, "BACKGROUND")
 		button.icon:SetAllPoints()
+		button.factionCrest = button:CreateTexture(nil, "OVERLAY")
+		button.factionCrest:SetPoint("TOPRIGHT")
 		button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") -- Hover highlight
 	end
 
+	button.houseInfo = houseInfo
+	button.canReturn = canReturnFrom(houseInfo)
+
 	-- Textures
-	if self:CanReturn() then
+	if button.canReturn then
 		button.icon:SetAtlas("dashboard-panel-homestone-teleport-out-button")
 	else
 		local spellTexture =  C_Spell.GetSpellTexture(1263273)
@@ -135,7 +170,7 @@ function Housing:CreateSecureHousingButton(tpInfo)
 	button.icon:SetTexCoord(offset, 1-offset, offset, 1-offset)
 
 	-- Attributes
-	if self:CanReturn() then
+	if button.canReturn then
 		button:SetAttribute("type", "returnhome")
 	else
 		button:SetAttribute("type", "teleporthome")
@@ -150,6 +185,7 @@ function Housing:CreateSecureHousingButton(tpInfo)
 	local db = tpm:GetOptions()
 	local size = db["Button:Size"] or 40
 	button:SetSize(size, size)
+	updateFactionCrest(button, houseInfo, size)
 	button:Show()
 
 	if MasqueGroup then
@@ -165,12 +201,8 @@ function Housing:RecycleHousingButtons()
 	activeHousingButtons = {}
 end
 
-function Housing:GetActiveHousingButtons()
-	return #activeHousingButtons
-end
-
-function Housing:HasAPlot()
-	return #houseData > 0
+function Housing:GetHouses()
+	return houseData
 end
 
 --------------------------------------
@@ -186,6 +218,7 @@ end)
 function events:PLAYER_HOUSE_LIST_UPDATED(housingInfo)
 	f:UnregisterEvent("PLAYER_HOUSE_LIST_UPDATED")
 	houseData = housingInfo
+	tpm:ReloadFrames() -- Adds the buttons if the menu is already open
 end
 
 function tpm:LoadHouses()
