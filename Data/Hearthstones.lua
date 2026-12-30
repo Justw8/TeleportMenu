@@ -11,6 +11,7 @@ local function GetCovenantData(id) -- the id is the achievement criteria index f
 		local _, _, completed = GetAchievementCriteriaInfo(15646, i)
 		covenantsMaxed[i] = completed
 	end
+	return covenantsMaxed[id]
 end
 
 --- @type { [integer]: boolean|fun(): boolean|nil }

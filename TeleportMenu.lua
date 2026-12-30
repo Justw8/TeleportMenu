@@ -337,7 +337,6 @@ function tpm:updateHearthstone()
 		hearthstoneButton.pendingIconItem = nil -- Drop any pending toy icon load so it can't overwrite the random icon
 		hearthstoneButton.icon:SetTexture(1669494) -- misc_rune_pvp_random
 		hearthstoneButton:SetAttribute("type", "toy")
-		tpm:SetRandomHearthstoneOnButton(hearthstoneButton)
 	elseif hearthstone == "disabled" then
 		hearthstoneButton:Hide()
 		return
@@ -537,6 +536,8 @@ function tpm:ReloadFrames()
 	-- secureButtons = {}
 	-- housingButtons = {}
 
+	tpm:UpdateAvailableSeasonalTeleports()
+
 	createAnchors()
 	tpm.Flyout:ReopenFlyout(openFlyoutKey)
 end
@@ -624,7 +625,6 @@ function tpm:Setup()
 	end
 
 	tpm:RefreshAvailableTeleports()
-	tpm:UpdateAvailableSeasonalTeleports()
 	tpm:LoadHouses()
 
 	if
