@@ -1,0 +1,35 @@
+name: Check
+
+on:
+  push:
+    branches:
+      - '**'
+
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  wowlua-ls:
+    runs-on: ubuntu-latest
+    env:
+      # To update: change the version and the checksum of wowlua_ls-x86_64-unknown-linux-gnu, both on
+      # https://github.com/TradeSkillMaster/wowlua-ls/releases
+      WOWLUA_LS_VERSION: v1.3.0
+      WOWLUA_LS_SHA256: cccdc944e8486857b4a5466ff33e7034cf10a03b9aab3ebe71f4f9245baa29b8
+
+    steps:
+      - name: Clone project
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download wowlua-ls
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/wowlua_ls" "https://github.com/TradeSkillMaster/wowlua-ls/releases/download/$WOWLUA_LS_VERSION/wowlua_ls-x86_64-unknown-linux-gnu"
+          echo "$WOWLUA_LS_SHA256  $RUNNER_TEMP/wowlua_ls" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/wowlua_ls"
+
+      - name: Check addon
+        run: '"$RUNNER_TEMP/wowlua_ls" check .'

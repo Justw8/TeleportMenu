@@ -57,7 +57,7 @@ local function createCooldownFrame(frame)
 			if not C_Item.IsItemDataCachedByID(id) then
 				-- The cooldown can read as none until the item is loaded, so check again once it is
 				Item:CreateFromItemID(tonumber(id)):ContinueOnItemLoad(function()
-					if self:GetParent().id == id then -- The button may show something else by now
+					if frame.id == id then -- The button may show something else by now
 						self:CheckCooldown(id, type)
 					end
 				end)

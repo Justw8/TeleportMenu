@@ -2,7 +2,7 @@ local _, tpm = ...
 
 local push, sort = table.insert, sort
 
---- @alias Item { id: integer, name: string, icon: integer }
+--- @alias Item { id: integer, name: string?, icon: integer? }
 --- @class Player
 --- @field items_in_possession Item[]
 --- @field items_to_be_obtained Item[]

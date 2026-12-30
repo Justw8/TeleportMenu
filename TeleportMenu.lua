@@ -24,6 +24,9 @@ end
 local IsSpellKnown = C_SpellBook.IsSpellKnown
 
 local issecretvalue = issecretvalue or function() return false end
+---@secret-guard value is-secret
+---@param value any
+---@return boolean
 function tpm:IsSecret(value)
 	return issecretvalue(value)
 end
@@ -610,8 +613,8 @@ f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("BAG_UPDATE_DELAYED")
 f:RegisterEvent("TOYS_UPDATED")
 f:RegisterEvent("SPELLS_CHANGED")
-f:SetScript("OnEvent", function(self, event, ...)
-	events[event](self, ...)
+f:SetScript("OnEvent", function(_, event, ...)
+	events[event](events, ...)
 end)
 
 function events:ADDON_LOADED(...)

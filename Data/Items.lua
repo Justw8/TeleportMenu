@@ -190,7 +190,8 @@ function tpm:UpdateAvailableItemTeleports()
 	local AvailableItemTeleports = {}
 
 	for id, _ in pairs(tpm.ItemTeleports) do
-		if tpm:IsItemTeleportOwned(id) and tpm:CanUseItemTeleport(id) and tpm:GetOptions()[id] == true then
+		local enabled = tpm:GetOptions()[id] == true
+		if enabled and tpm:IsItemTeleportOwned(id) and tpm:CanUseItemTeleport(id) then
 			cachedToys[id] = select(1, C_ToyBox.GetToyInfo(id)) ~= nil
 			table.insert(AvailableItemTeleports, id)
 		end

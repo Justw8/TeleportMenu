@@ -211,8 +211,8 @@ end
 
 local events = {}
 local f = CreateFrame("Frame")
-f:SetScript("OnEvent", function(self, event, ...)
-	events[event](self, ...)
+f:SetScript("OnEvent", function(_, event, ...)
+	events[event](events, ...)
 end)
 
 function events:PLAYER_HOUSE_LIST_UPDATED(housingInfo)
