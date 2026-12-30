@@ -31,6 +31,7 @@ tpm.ItemTeleports = {
 	[65274] = true, -- Cloak of Coordination: Orgrimmar
 	[65360] = true, -- Cloak of Coordination: Stormwind
 	-- Other items
+	[28585] = true, -- Ruby Slippers
 	[43824] = true, -- The Schools of Arcane Magic - Mastery
 	[46874] = true, -- Argent Crusader's Tabard
 	[50287] = true, -- Boots of the Bay
@@ -47,7 +48,7 @@ tpm.ItemTeleports = {
 	[95051] = true, -- The Brassiest Knuckle (Bizmo's Brawlpub)
 	[95567] = true, -- Kirin Tor Beacon
 	[95568] = true, -- Sunreaver Beacon
-	[103678] = true, -- Time-Lost Artifact
+	[103678] = true, -- Time-Lost Artifact (trinket)
 	[117389] = true, -- Draenor Archaeologist's Lodestone
 	[118662] = true, -- Bladespire Relic
 	[118663] = true, -- Relic of Karabor
@@ -93,11 +94,12 @@ tpm.ItemTeleports = {
 	[168862] = true, -- G.E.A.R. Tracking Beacon
 	[169064] = true, -- Montebank's Colorful Cloak
 	[169297] = true, -- Stormpike Insignia
+	[169298] = true, -- Frostwolf Insignia
 	[172203] = true, -- Cracked Hearthstone
 	[173373] = true, -- Faol's Hearthstone
 	[173430] = true, -- Nexus Teleport Scroll
 	[173528] = true, -- Gilded Hearthstone
-	[173532] = true, -- Tirisfal Camp Scroll
+	[173532] = true, -- Elwynn Forest Scroll
 	[173537] = true, -- Glowing Hearthstone
 	[173716] = true, -- Mossy Hearthstone
 	[180817] = true, -- Cypher of Relocation (Ve'nari's Refuge)
@@ -118,6 +120,7 @@ tpm.ItemTeleports = {
 	[205456] = true, -- Lost Dragonscale (1)
 	[205458] = true, -- Lost Dragonscale (2)
 	[211788] = true, -- Tess's Peacebloom
+	[219222] = true, -- Time-Lost Artifact (bag item)
 	[230850] = true, -- Delve-O-Bot 7001
 	[234389] = true, -- Gallagio Loyalty Rewards Card: Silver
 	[234390] = true, -- Gallagio Loyalty Rewards Card: Gold
@@ -152,6 +155,7 @@ local itemRequirements = {
 	[144391] = { faction = "Alliance" }, -- Pugilist's Powerful Punching Ring (Alliance)
 	[144392] = { faction = "Horde" }, -- Pugilist's Powerful Punching Ring (Horde)
 	[169297] = { faction = "Alliance" }, -- Stormpike Insignia
+	[169298] = { faction = "Horde" }, -- Frostwolf Insignia
 	[211788] = { race = "Worgen" }, -- Tess's Peacebloom
 }
 
