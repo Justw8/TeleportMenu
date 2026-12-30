@@ -49,7 +49,7 @@ local function createCooldownFrame(frame)
 	cooldownFrame:SetAllPoints()
 
 	function cooldownFrame:CheckCooldown(id, type)
-		if type ~= "housing" and not id then
+		if not id then
 			return
 		end
 		local start, duration, enabled
@@ -63,11 +63,6 @@ local function createCooldownFrame(frame)
 				end)
 			end
 			start, duration, enabled = C_Item.GetItemCooldown(id)
-		elseif type == "housing" then
-			local cdInfo = C_Housing.GetVisitCooldownInfo()
-			start = cdInfo.startTime
-			duration = cdInfo.duration
-			enabled = cdInfo.isEnabled
 		else
 			local cooldown = C_Spell.GetSpellCooldown(id)
 			start = cooldown.startTime

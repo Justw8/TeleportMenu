@@ -176,10 +176,6 @@ function tpm:CanUseItemTeleport(id)
 	return true
 end
 
-function tpm:GetAvailableItemTeleports()
-	return tpm.AvailableItemTeleports
-end
-
 local cachedToys = {}
 function tpm:IsToyTeleport(id)
 	return cachedToys[id] or false

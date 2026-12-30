@@ -254,15 +254,6 @@ end
 function tpm:UpdateAvailableSeasonalTeleports()
 	local availableSeasonalTeleports = {}
 
-	local factionTeleports = {
-		Alliance = { siegeOfBoralus = 445418, motherlode = 467553 },
-		Horde = { siegeOfBoralus = 464256, motherlode = 467555 }
-	}
-	local playerFaction = UnitFactionGroup("player")
-	local factionData = factionTeleports[playerFaction] or {}
-	local siegeOfBoralus = factionData.siegeOfBoralus
-	local motherlode = factionData.motherlode
-
 	local seasonalTeleports = {
 		-- Midnight S1
 		[1] = {
@@ -307,13 +298,6 @@ function tpm:checkQuestCompletion(quest)
 	else
 		return C_QuestLog.IsQuestFlaggedCompleted(quest)
 	end
-end
-
-function tpm:SetRandomHearthstoneOnButton(button)
-	local randomHearthstone = tpm:GetRandomHearthstone()
-	button.id = randomHearthstone
-	button:SetAttribute("toy", randomHearthstone)
-	button:CheckCooldown()
 end
 
 function tpm:updateHearthstone()
@@ -373,7 +357,6 @@ end
 local function anchorInit(side)
 	local frameName = side == "LEFT" and "TeleportMeButtonsFrameLeft" or "TeleportMeButtonsFrameRight"
 	local buttonsFrame = CreateFrame("Frame", frameName, GameMenuFrame)
-	buttonsFrame.reload = nil
 	buttonsFrame:SetSize(1, 1)
 
 	buttonsFrame.buttonAmount = 0
@@ -389,18 +372,6 @@ local function anchorInit(side)
 end
 
 local function createAnchors()
-	if TeleportMeButtonsFrameRight and not TeleportMeButtonsFrameRight.reload then
-		if not db["Enabled"] then
-			TeleportMeButtonsFrameRight:Hide()
-			TeleportMeButtonsFrameLeft:Hide()
-			return
-		end
-		if TeleportMeButtonsFrameLeft:IsVisible() and db["Teleports:Hearthstone"] == "rng" and TeleportMeButtonsFrameLeft.hearthstoneButton then
-			tpm:SetRandomHearthstoneOnButton(TeleportMeButtonsFrameLeft.hearthstoneButton)
-		end
-		tpm.SecureButton:UpdateEquippedHighlights()
-		return
-	end
 	if not db["Enabled"] then
 		return
 	end
@@ -548,10 +519,6 @@ function tpm:ReloadFrames()
 	tpm.SecureButton:RecycleAll()
 	tpm.Housing:RecycleHousingButtons()
 
-	if TeleportMeButtonsFrameRight then
-		TeleportMeButtonsFrameRight.reload = true
-	end
-
 	-- Why can't we clear these? causes bugs when re-sizing.
 	-- secureButtons = {}
 	-- housingButtons = {}
@@ -591,37 +558,6 @@ end
 --------------------------------------
 -- Loading
 --------------------------------------
-
-local function checkItemsLoaded(self)
-	if self.continuableContainer then
-		self.continuableContainer:Cancel()
-	end
-
-	self.continuableContainer = ContinuableContainer:Create()
-
-	local function LoadItems(itemTable)
-		for id, _ in ipairs(itemTable) do
-			self.continuableContainer:AddContinuable(Item:CreateFromItemID(id))
-		end
-	end
-
-	LoadItems(tpm.Wormholes)
-	LoadItems(tpm.Hearthstones)
-	LoadItems(tpm.ItemTeleports)
-
-	local allLoaded = true
-	local function OnItemsLoaded()
-		if allLoaded then
-			tpm:Setup()
-			tpm:LoadOptions()
-			self:UnregisterEvent("ADDON_LOADED")
-		else
-			checkItemsLoaded(self)
-		end
-	end
-
-	allLoaded = self.continuableContainer:ContinueOnLoad(OnItemsLoaded)
-end
 
 -- Recomputes which teleports are currently available and redraws frames.
 -- Called on login and every time the menu opens, and when bags, toys or
@@ -683,16 +619,15 @@ function events:ADDON_LOADED(...)
 
 	if addOnName == "TeleportMenu" then
 		db = tpm:GetOptions()
-		tpm.settings.current_season = 2
-
 		db.debug = false
 		f:UnregisterEvent("ADDON_LOADED")
 	end
 end
 
 function events:PLAYER_LOGIN()
-	checkItemsLoaded(f)
 	f:UnregisterEvent("PLAYER_LOGIN")
+	tpm:Setup()
+	tpm:LoadOptions()
 end
 
 -- The menu and option pages refresh when opened, so skip the work while they're closed
