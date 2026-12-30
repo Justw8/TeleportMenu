@@ -506,6 +506,26 @@ local function createAnchors()
 	tpm:updateHearthstone() -- XXX Temp as this fixes the rng icon if it's selected
 end
 
+-- Identifies which teleport spells are known, to tell whether the menu needs a rebuild
+local function getKnownSpellsKey()
+	local known = {}
+	for spellId in pairs(shortNames) do
+		if IsSpellKnown(spellId) then
+			table.insert(known, spellId)
+		end
+	end
+	for _, teleport in ipairs(tpTable) do
+		if teleport.type == "spell" and IsSpellKnown(teleport.id) then
+			table.insert(known, teleport.id)
+		elseif teleport.type == "flyout" and select(4, GetFlyoutInfo(teleport.id)) then
+			table.insert(known, "flyout" .. teleport.id)
+		end
+	end
+	return table.concat(known, ",")
+end
+
+local shownSpellsKey
+
 function tpm:ReloadFrames()
 	if not GameMenuFrame:IsShown() then
 		return
@@ -536,9 +556,8 @@ function tpm:ReloadFrames()
 	-- secureButtons = {}
 	-- housingButtons = {}
 
-	tpm:UpdateAvailableSeasonalTeleports()
-
 	createAnchors()
+	shownSpellsKey = getKnownSpellsKey()
 	tpm.Flyout:ReopenFlyout(openFlyoutKey)
 end
 
@@ -604,14 +623,15 @@ local function checkItemsLoaded(self)
 	allLoaded = self.continuableContainer:ContinueOnLoad(OnItemsLoaded)
 end
 
--- Recomputes which toy/item-gated teleports are currently available and
--- redraws frames. Called on login and whenever toy/bag data that these
--- checks depend on changes, since PlayerHasToy/GetItemCount can still be
--- stale right after PLAYER_LOGIN.
+-- Recomputes which teleports are currently available and redraws frames.
+-- Called on login and every time the menu opens, and when bags, toys or
+-- spells change while the menu or options are open.
 function tpm:RefreshAvailableTeleports()
+	tpm:SyncItemPossession()
 	tpm:UpdateAvailableHearthstones()
 	tpm:UpdateAvailableWormholes()
 	tpm:UpdateAvailableItemTeleports()
+	tpm:UpdateAvailableSeasonalTeleports()
 	if tpm.RefreshHearthstoneOptions then -- Set once the options are loaded
 		tpm:RefreshHearthstoneOptions()
 	end
@@ -642,7 +662,7 @@ function tpm:Setup()
 
 	-- Not a ToggleGameMenu hook, since the micro menu button opens the menu without calling that
 	GameMenuFrame:HookScript("OnShow", function()
-		tpm:ReloadFrames()
+		tpm:RefreshAvailableTeleports()
 	end)
 end
 
@@ -653,6 +673,7 @@ f:RegisterEvent("ADDON_LOADED")
 f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("BAG_UPDATE_DELAYED")
 f:RegisterEvent("TOYS_UPDATED")
+f:RegisterEvent("SPELLS_CHANGED")
 f:SetScript("OnEvent", function(self, event, ...)
 	events[event](self, ...)
 end)
@@ -674,14 +695,26 @@ function events:PLAYER_LOGIN()
 	f:UnregisterEvent("PLAYER_LOGIN")
 end
 
+-- The menu and option pages refresh when opened, so skip the work while they're closed
+local function refreshIfVisible()
+	if GameMenuFrame:IsShown() or SettingsPanel:IsShown() then
+		tpm:RefreshAvailableTeleports()
+	end
+end
+
 function events:TOYS_UPDATED()
-	tpm:SyncItemPossession()
-	tpm:RefreshAvailableTeleports()
+	refreshIfVisible()
 end
 
 function events:BAG_UPDATE_DELAYED()
-	tpm:SyncItemPossession()
-	tpm:RefreshAvailableTeleports()
+	refreshIfVisible()
+end
+
+-- Also fires for unrelated spells, so only rebuild when a teleport was learned or lost
+function events:SPELLS_CHANGED()
+	if GameMenuFrame:IsShown() and getKnownSpellsKey() ~= shownSpellsKey then
+		tpm:RefreshAvailableTeleports()
+	end
 end
 
 -- Debug Functions

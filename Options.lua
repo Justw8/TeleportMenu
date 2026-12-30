@@ -421,6 +421,7 @@ function tpm:LoadOptions()
 		poolContainer:SetPoint("BOTTOMRIGHT", hearthstoneFrame, "BOTTOMRIGHT", -4, 0)
 
 		local function Refresh()
+			tpm:UpdateAvailableHearthstones()
 			dropdown:GenerateMenu() -- Updates the selected text
 			poolContainer:SetShown(db[optionsKey] == "rng")
 			poolScrollBox:SetDataProvider(CreateDataProvider(GetSortedHearthstones()), ScrollBoxConstants.RetainScrollPosition)
@@ -452,7 +453,9 @@ function tpm:LoadOptions()
 
 		-- Owned hearthstones can change after login (TOYS_UPDATED), see RefreshAvailableTeleports
 		function tpm:RefreshHearthstoneOptions()
-			Refresh()
+			if hearthstoneFrame:IsVisible() then
+				Refresh()
+			end
 		end
 		hearthstoneFrame:AddRefresher(Refresh)
 		hearthstoneFrame:AddDefaultsButton(function()
@@ -512,6 +515,7 @@ function tpm:LoadOptions()
 		ItemsToBeObtainedScrollBoxContainer:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT")
 
 		teleportFiltersFrame:AddRefresher(function()
+			tpm:SyncItemPossession()
 			for items_key, view in pairs(tpm.settings.scroll_box_views) do
 				view:SetDataProvider(CreateDataProvider(tpm.player[items_key]), ScrollBoxConstants.RetainScrollPosition)
 			end

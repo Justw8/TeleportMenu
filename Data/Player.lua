@@ -29,11 +29,6 @@ local function moveItem(from_key, to_key, item_id)
 			table.remove(from, index)
 			push(to, item)
 			sort(to, sortByName)
-
-			tpm.settings.scroll_box_views["items_to_be_obtained"]:SetDataProvider(CreateDataProvider(tpm.player.items_to_be_obtained))
-			tpm.settings.scroll_box_views["items_in_possession"]:SetDataProvider(CreateDataProvider(tpm.player.items_in_possession))
-			tpm:UpdateAvailableItemTeleports()
-			tpm:ReloadFrames()
 			return
 		end
 	end
@@ -56,16 +51,25 @@ function tpm:SyncItemPossession()
 
 	--- @type Item[]
 	local items_to_be_obtained = CopyTable(tpm.player.items_to_be_obtained)
+	local changed = false
 
 	for _, item in ipairs(items_in_possession) do
 		if not tpm:IsItemTeleportOwned(item.id) then
 			tpm:RemoveItemFromPossession(item.id)
+			changed = true
 		end
 	end
 
 	for _, item in ipairs(items_to_be_obtained) do
 		if tpm:IsItemTeleportOwned(item.id) then
 			tpm:AddItemToPossession(item.id)
+			changed = true
+		end
+	end
+
+	if changed then
+		for items_key, view in pairs(tpm.settings.scroll_box_views) do
+			view:SetDataProvider(CreateDataProvider(tpm.player[items_key]))
 		end
 	end
 end
