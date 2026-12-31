@@ -32,6 +32,7 @@ Buttons\Preview.lua
 Options.lua
 Buttons\Tooltip.lua
 Buttons\SecureButton.lua
+Buttons\HearthstoneMacro.lua
 Buttons\Flyout.lua
 Buttons\Housing.lua
 TeleportMenu.lua

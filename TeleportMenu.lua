@@ -518,21 +518,30 @@ local function anchorInit(side)
 	return buttonsFrame
 end
 
+-- The hearthstone to use according to the options, as type and id, or nil when there is none. When it's
+-- disabled in the options that's the regular one, as that only removes it from the menu.
+function tpm:GetSelectedHearthstone()
+	local hearthstone = db["Teleports:Hearthstone"]
+	if hearthstone == "rng" then
+		-- Nothing to pick from when the player has no hearthstone toys, or when toy data is briefly
+		-- unavailable (e.g. during a loading screen). The regular hearthstone is used then.
+		hearthstone = tpm:GetRandomHearthstone() or "none"
+	end
+	if hearthstone ~= "none" and hearthstone ~= "disabled" then
+		return "toy", hearthstone
+	elseif C_Item.GetItemCount(6948) > 0 then
+		return "item", 6948
+	end
+end
+
 -- Which button a teleport currently gets, as type and id, or nil when it's not available
 local function getTeleportButton(teleport)
 	local teleportType, teleportId = teleport.type, teleport.id
 	if teleport.hearthstone then
-		local hearthstone = db["Teleports:Hearthstone"]
-		if hearthstone == "disabled" then
+		if db["Teleports:Hearthstone"] == "disabled" then
 			return -- Don't create it at all, a hidden button would leave a gap
-		elseif hearthstone == "rng" then
-			-- Nothing to pick from when the player has no hearthstone toys, or when toy data is briefly
-			-- unavailable (e.g. during a loading screen). The regular hearthstone is used then.
-			hearthstone = tpm:GetRandomHearthstone() or "none"
 		end
-		if hearthstone ~= "none" then
-			return "toy", hearthstone
-		end
+		return tpm:GetSelectedHearthstone()
 	end
 
 	local known

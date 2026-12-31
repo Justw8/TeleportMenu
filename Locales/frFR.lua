@@ -186,6 +186,10 @@ L["Teleports:Items:Filters:Items_To_Be_Obtained"] = "Objets non obtenus"
 --L["Right Click Show"] = "Right-click to show"
 --L["Not Available"] = "Not available on this character"
 --L["Turned Off By Setting"] = "Turned off by the setting: %s"
+--L["Hearthstone Macro"] = "Hearthstone Macro"
+--L["Hearthstone Macro Tooltip"] = "Puts a macro on your cursor that you can drop on an action bar. It uses the hearthstone selected above, also when you change it later. With Random, every press uses a different one.\n\nFor your own macros:\n/click TeleportMenuHearthstone"
+--L["Get Macro"] = "Get Macro"
+--L["Macros Full"] = "You have no room for another general macro. Delete one and try again."
 
 -- Paramètres
 L["ADDON_NAME"] = "Teleport Menu"
