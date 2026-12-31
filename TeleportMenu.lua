@@ -823,6 +823,7 @@ function tpm:Setup()
 	-- Not a ToggleGameMenu hook, since the micro menu button opens the menu without calling that
 	GameMenuFrame:HookScript("OnShow", function()
 		tpm:RefreshAvailableTeleports()
+		tpm:RequestHousesOnce()
 	end)
 end
 

@@ -17,7 +17,8 @@ local MasqueGroup = MSQ and MSQ:Group(L["ADDON_NAME"])
 
 local housingButtonsPool = {}
 local activeHousingButtons = {}
-local houseData = {} -- Filled by PLAYER_HOUSE_LIST_UPDATED, which can arrive after the menu is first opened
+local houseData = {} -- Remembered from last time, updated by PLAYER_HOUSE_LIST_UPDATED
+local housesRequested = false
 
 -- House data has no faction, but each faction has its own neighborhood zone
 local FACTION_CREST_BY_MAP = {
@@ -219,13 +220,29 @@ f:SetScript("OnEvent", function(_, event, ...)
 end)
 
 function events:PLAYER_HOUSE_LIST_UPDATED(housingInfo)
-	f:UnregisterEvent("PLAYER_HOUSE_LIST_UPDATED")
-	houseData = housingInfo
+	houseData = CopyTable(housingInfo)
+	TeleportMenuDB["Housing:Houses"] = TeleportMenuDB["Housing:Houses"] or {}
+	TeleportMenuDB["Housing:Houses"][GetCurrentRegion()] = houseData
 	tpm:ReloadFrames() -- Adds the buttons if the menu is already open
 end
 
+local function getSavedHouses()
+	local savedHouses = TeleportMenuDB["Housing:Houses"]
+	return savedHouses and savedHouses[GetCurrentRegion()]
+end
+
 function tpm:LoadHouses()
+	houseData = getSavedHouses() or {}
 	f:RegisterEvent("PLAYER_HOUSE_LIST_UPDATED")
+end
+
+-- Requesting the list from an addon may break Blizzard's housing dashboard (#236), so only do it when there's
+-- no saved list yet. After that, the dashboard's own request keeps the list up to date.
+function tpm:RequestHousesOnce()
+	if housesRequested or getSavedHouses() or not (C_Housing and C_Housing.HasHousingExpansionAccess()) then
+		return
+	end
+	housesRequested = true
 	C_Housing.GetPlayerOwnedHouses()
 end
 
