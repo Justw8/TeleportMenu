@@ -179,6 +179,13 @@ L["Teleports:Items:Filters:Held_Items"] = "Имеющиеся предметы"
 L["Teleports:Items:Filters:Items_To_Be_Obtained"] = "Недоступные предметы"
 L["Teleports:Hearthstone:Random:Pool"] = "Случайные Камни Возвращения"
 L["Reset Page Confirm"] = "Сбросить все параметры на странице «%s» до значений по умолчанию?"
+--L["Preview"] = "Preview"
+--L["Preview Help"] = "Drag buttons to change their order or move them to the other side.\nRight-click a button to hide or show it.\nPoint at a flyout to see its teleports, or click it to keep it open."
+--L["Reset Layout"] = "Reset Layout"
+--L["Right Click Hide"] = "Right-click to hide"
+--L["Right Click Show"] = "Right-click to show"
+--L["Not Available"] = "Not available on this character"
+--L["Turned Off By Setting"] = "Turned off by the setting: %s"
 
 -- Settings
 L["ADDON_NAME"] = "Меню телепорта"

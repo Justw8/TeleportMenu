@@ -179,6 +179,13 @@ L["Teleports:Items:Filters:Held_Items"] = "Objets possédés"
 L["Teleports:Items:Filters:Items_To_Be_Obtained"] = "Objets non obtenus"
 --L["Teleports:Hearthstone:Random:Pool"] = "Random hearthstones"
 --L["Reset Page Confirm"] = "Reset all options on the %s page to their defaults?"
+--L["Preview"] = "Preview"
+--L["Preview Help"] = "Drag buttons to change their order or move them to the other side.\nRight-click a button to hide or show it.\nPoint at a flyout to see its teleports, or click it to keep it open."
+--L["Reset Layout"] = "Reset Layout"
+--L["Right Click Hide"] = "Right-click to hide"
+--L["Right Click Show"] = "Right-click to show"
+--L["Not Available"] = "Not available on this character"
+--L["Turned Off By Setting"] = "Turned off by the setting: %s"
 
 -- Paramètres
 L["ADDON_NAME"] = "Teleport Menu"

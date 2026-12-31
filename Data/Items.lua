@@ -160,7 +160,11 @@ local itemRequirements = {
 }
 
 function tpm:CanUseItemTeleport(id)
-	local requirement = itemRequirements[id]
+	return tpm:MeetsRequirement(itemRequirements[id])
+end
+
+-- Whether the player has the given { faction?, class?, race? }
+function tpm:MeetsRequirement(requirement)
 	if not requirement then
 		return true
 	end

@@ -28,6 +28,7 @@
 embeds.xml
 Locales\Locales.xml
 Data\Data.xml
+Buttons\Preview.lua
 Options.lua
 Buttons\Tooltip.lua
 Buttons\SecureButton.lua

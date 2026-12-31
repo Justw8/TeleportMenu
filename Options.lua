@@ -227,6 +227,12 @@ local hearthstoneFrame = CreateCanvasPage("TeleportMenuHearthstonePanel", L["HEA
 local hearthstoneOptions = Settings.RegisterCanvasLayoutSubcategory(rootCategory, hearthstoneFrame, L["HEARTHSTONE_SETTINGS"])
 local teleportFiltersFrame = CreateCanvasPage("TeleportFiltersFramePanel", L["Teleports:Items:Filters"])
 local teleportFilters = Settings.RegisterCanvasLayoutSubcategory(rootCategory, teleportFiltersFrame, L["Teleports:Items:Filters"])
+
+root:Hide() -- See CreateCanvasPage
+for _, page in ipairs({ root, generalFrame, buttonFrame, hearthstoneFrame, teleportFiltersFrame }) do
+	tpm.Preview:AddPage(page)
+end
+
 function tpm:GetOptionsCategory(category)
 	if not category or category == "root" then
 		return rootCategory:GetID()
@@ -365,7 +371,7 @@ function tpm:LoadOptions()
 	end
 
 	do -- Button page
-		local keys = { "Button:Text:Show", "Button:Text:Size", "Button:Size", "Flyout:Max_Per_Row", "Button:Texture:Zoom" }
+		local keys = { "Button:Text:Show", "Button:Text:Size", "Button:Size", "Flyout:Max_Per_Row", "Button:Texture:Zoom", "Button:Order", "Button:Sides", "Button:Hidden" }
 		local function Pixels(value)
 			return L["%s px"]:format(value)
 		end

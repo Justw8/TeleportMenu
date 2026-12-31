@@ -179,6 +179,13 @@ L["Teleports:Items:Filters:Held_Items"] = "背包内物品"
 L["Teleports:Items:Filters:Items_To_Be_Obtained"] = "物品信息"
 L["Teleports:Hearthstone:Random:Pool"] = "随机炉石"
 L["Reset Page Confirm"] = "是否将 %s 上的所有选项重置为默认值？"
+--L["Preview"] = "Preview"
+--L["Preview Help"] = "Drag buttons to change their order or move them to the other side.\nRight-click a button to hide or show it.\nPoint at a flyout to see its teleports, or click it to keep it open."
+--L["Reset Layout"] = "Reset Layout"
+--L["Right Click Hide"] = "Right-click to hide"
+--L["Right Click Show"] = "Right-click to show"
+--L["Not Available"] = "Not available on this character"
+--L["Turned Off By Setting"] = "Turned off by the setting: %s"
 
 -- Settings
 L["ADDON_NAME"] = "TeleportMenu"

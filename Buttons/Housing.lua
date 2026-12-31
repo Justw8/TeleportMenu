@@ -41,7 +41,7 @@ local function canReturnFrom(houseInfo)
 end
 
 -- Shows the crest of the house's faction in the corner of the button, or nothing if it's unknown
-local function updateFactionCrest(button, houseInfo, buttonSize)
+function Housing:UpdateFactionCrest(button, houseInfo, buttonSize)
 	local mapID = houseInfo.neighborhoodGUID and C_Housing.GetUIMapIDForNeighborhood(houseInfo.neighborhoodGUID)
 	local atlas = mapID and FACTION_CREST_BY_MAP[mapID]
 	if atlas then
@@ -161,8 +161,7 @@ function Housing:CreateSecureHousingButton(houseInfo)
 	if button.canReturn then
 		button.icon:SetAtlas("dashboard-panel-homestone-teleport-out-button")
 	else
-		local spellTexture =  C_Spell.GetSpellTexture(1263273)
-		button.icon:SetTexture(spellTexture)
+		button.icon:SetTexture(Housing:GetTeleportIcon())
 	end
 
 	local zoomFactor = tpm.TEXTURE_SCALE
@@ -185,7 +184,7 @@ function Housing:CreateSecureHousingButton(houseInfo)
 	local db = tpm:GetOptions()
 	local size = db["Button:Size"] or 40
 	button:SetSize(size, size)
-	updateFactionCrest(button, houseInfo, size)
+	Housing:UpdateFactionCrest(button, houseInfo, size)
 	button:Show()
 
 	if MasqueGroup then
@@ -199,6 +198,10 @@ function Housing:RecycleHousingButtons()
 		secureButton:Recycle()
 	end
 	activeHousingButtons = {}
+end
+
+function Housing:GetTeleportIcon()
+	return C_Spell.GetSpellTexture(1263273)
 end
 
 function Housing:GetHouses()
