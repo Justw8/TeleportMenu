@@ -11,6 +11,7 @@ tpm.SettingsBase = {
 	["Teleports:Mage:Reverse"] = false,
 	["Teleports:Hearthstone"] = "none",
 	["Button:Size"] = 40,
+	["Button:Spacing"] = 0,
 	["Button:Text:Size"] = 14,
 	["Button:Text:Show"] = true,
 	["Button:Texture:Zoom"] = 0,

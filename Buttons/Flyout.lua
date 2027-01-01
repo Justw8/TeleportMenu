@@ -177,17 +177,20 @@ local function addTeleportButtons(flyOutFrame, side, teleports)
 	local maxPerRow = tpm:GetOptions()["Flyout:Max_Per_Row"]
 	local anchor = side == "LEFT" and "TOPRIGHT" or "TOPLEFT"
 	local direction = side == "LEFT" and -1 or 1
+	local spacing = tpm:GetButtonSpacing()
+	local columnWidth, rowHeight = globalWidth + spacing, globalHeight + spacing
 
 	for index, teleport in ipairs(teleports) do
 		local row = math.floor((index - 1) / maxPerRow)
 		local column = (index - 1) % maxPerRow + 1
 		local button = tpm.SecureButton:Create(flyOutFrame, teleport.type, teleport.text, teleport.id)
-		button:SetPoint(anchor, flyOutFrame, anchor, direction * globalWidth * column, -globalHeight * row)
+		button:SetPoint(anchor, flyOutFrame, anchor, direction * columnWidth * column, -rowHeight * row)
 	end
 
 	local rows = math.max(math.ceil(#teleports / maxPerRow), 1)
 	local columns = math.min(#teleports, maxPerRow)
-	flyOutFrame:SetSize(globalWidth * (columns + 1), globalHeight * rows)
+	-- Also covers the main button and the spacing, so it stays open while the mouse moves between buttons
+	flyOutFrame:SetSize(columnWidth * (columns + 1) - spacing, rowHeight * rows - spacing)
 end
 
 --------------------------------------
@@ -249,7 +252,7 @@ function Flyout:Create(flyoutData, side)
 
 	local globalWidth, globalHeight = tpm:GetButtonSize()
 	local ButtonFrame = side == "LEFT" and TeleportMeButtonsFrameLeft or TeleportMeButtonsFrameRight
-	local yOffset = -globalHeight * ButtonFrame:GetButtonAmount()
+	local yOffset = -(globalHeight + tpm:GetButtonSpacing()) * ButtonFrame:GetButtonAmount()
 
 	local flyOutFrame = createFlyOutFrame(side, flyoutData.id and "flyout:" .. flyoutData.id or flyoutData.type)
 	flyOutFrame:SetPoint(side == "LEFT" and "RIGHT" or "LEFT", ButtonFrame, side == "LEFT" and "TOPLEFT" or "TOPRIGHT", side == "LEFT" and globalWidth or 0, yOffset)

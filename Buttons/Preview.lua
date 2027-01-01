@@ -17,6 +17,9 @@ local MasqueGroup = MSQ and MSQ:Group(L["ADDON_NAME"])
 -- Shows every button the menu can have next to the options, also the hidden and unavailable ones. These are
 -- plain buttons that can't teleport, so unlike the real ones they can be changed at any time, also in combat.
 
+-- The preview is about the position of the buttons, so it ignores the size, spacing and font size settings
+local BUTTON_SIZE = 32
+local FONT_SIZE = 11
 local MENU_WIDTH = 80 -- The game menu between the two columns, much smaller than the real one
 local PADDING = 14
 local TOP_OFFSET = 34 -- Below the title
@@ -26,7 +29,6 @@ local pages = {}
 local panel
 local buttons, flyoutButtons = {}, {}
 local columns = { LEFT = {}, RIGHT = {} } -- The entries of each column, from top to bottom
-local buttonSize = 40
 local dragged -- The entry being dragged
 local openFlyoutKey -- The flyout that was clicked to keep it open
 
@@ -48,20 +50,20 @@ local function createIconButton(parent)
 	return button
 end
 
-local function updateIconButton(button, icon, text)
+local function updateIconButton(button, icon, text, size, fontSize)
 	local db = tpm:GetOptions()
 	if MasqueGroup then
 		MasqueGroup:RemoveButton(button)
 	end
 
-	button:SetSize(buttonSize, buttonSize)
+	button:SetSize(size, size)
 	button.icon:SetTexture(icon)
 	local offset = (db["Button:Texture:Zoom"] or 0) / 2
 	button.icon:SetTexCoord(offset, 1 - offset, offset, 1 - offset)
 
 	button.text:Hide()
 	if db["Button:Text:Show"] == true and text then
-		button.text:SetFont(STANDARD_TEXT_FONT, db["Button:Text:Size"], "OUTLINE")
+		button.text:SetFont(STANDARD_TEXT_FONT, fontSize, "OUTLINE")
 		button.text:SetText(text)
 		button.text:Show()
 	end
@@ -79,7 +81,7 @@ local function updateState(button, info)
 	button.icon:SetAlpha(alpha)
 	button.text:SetAlpha(alpha)
 	button.factionCrest:SetAlpha(alpha)
-	button.hiddenMark:SetSize(buttonSize / 2, buttonSize / 2)
+	button.hiddenMark:SetSize(BUTTON_SIZE / 2, BUTTON_SIZE / 2)
 	button.hiddenMark:SetShown(info.hidden)
 end
 
@@ -102,18 +104,18 @@ local function showFlyout(button)
 			child:EnableMouse(false) -- Otherwise it closes when it opens under the cursor
 			flyoutButtons[index] = child
 		end
-		updateIconButton(child, tpm:GetTeleportIcon(teleport.type, teleport.id), teleport.text)
+		updateIconButton(child, tpm:GetTeleportIcon(teleport.type, teleport.id), teleport.text, BUTTON_SIZE, FONT_SIZE)
 		local row = math.floor((index - 1) / maxPerRow)
 		local column = (index - 1) % maxPerRow
 		child:ClearAllPoints()
-		child:SetPoint(anchor, flyout, anchor, direction * buttonSize * column, -buttonSize * row)
+		child:SetPoint(anchor, flyout, anchor, direction * BUTTON_SIZE * column, -BUTTON_SIZE * row)
 	end
 	for index = #teleports + 1, #flyoutButtons do
 		flyoutButtons[index]:Hide()
 	end
 
 	local rows = math.max(math.ceil(#teleports / maxPerRow), 1)
-	flyout:SetSize(buttonSize * math.max(math.min(#teleports, maxPerRow), 1), buttonSize * rows)
+	flyout:SetSize(BUTTON_SIZE * math.max(math.min(#teleports, maxPerRow), 1), BUTTON_SIZE * rows)
 	flyout:ClearAllPoints()
 	flyout:SetPoint(anchor, button, isLeft and "TOPLEFT" or "TOPRIGHT")
 	flyout:Show()
@@ -139,12 +141,12 @@ end
 
 -- Places the buttons of a column below each other
 local function layoutColumn(side)
-	local x = side == "LEFT" and 0 or buttonSize + MENU_WIDTH
+	local x = side == "LEFT" and 0 or BUTTON_SIZE + MENU_WIDTH
 	local row = 0
 	for _, entry in ipairs(columns[side]) do
 		for _, button in ipairs(entry.buttons) do
 			button:ClearAllPoints()
-			button:SetPoint("TOPLEFT", panel.content, "TOPLEFT", x, -buttonSize * row)
+			button:SetPoint("TOPLEFT", panel.content, "TOPLEFT", x, -BUTTON_SIZE * row)
 			row = row + 1
 		end
 	end
@@ -155,7 +157,7 @@ local function getDropIndex(entries, entry, top)
 	local index, otherTop = 1, 0
 	for _, other in ipairs(entries) do
 		if other ~= entry then
-			local height = buttonSize * #other.buttons
+			local height = BUTTON_SIZE * #other.buttons
 			if top > otherTop + height / 2 then
 				index = index + 1
 			end
@@ -176,7 +178,7 @@ local function updateDrag()
 
 	local side = cursorX < content:GetLeft() + content:GetWidth() / 2 and "LEFT" or "RIGHT"
 	local entries = columns[side]
-	local index = getDropIndex(entries, dragged, content:GetTop() - cursorY - buttonSize / 2)
+	local index = getDropIndex(entries, dragged, content:GetTop() - cursorY - BUTTON_SIZE / 2)
 	if entries[index] ~= dragged then
 		local previousSide = dragged.side
 		table.remove(columns[previousSide], tIndexOf(columns[previousSide], dragged))
@@ -200,7 +202,7 @@ local function startDrag(button)
 	setDraggedAlpha(0.3)
 	GameTooltip:Hide()
 	panel.flyout:Hide()
-	updateIconButton(panel.ghost, button.info.icon, button.info.text)
+	updateIconButton(panel.ghost, button.info.icon, button.info.text, BUTTON_SIZE, FONT_SIZE)
 	panel:SetScript("OnUpdate", updateDrag)
 end
 
@@ -337,14 +339,50 @@ local function createPanel()
 	panel.help:SetText(L["Preview Help"])
 end
 
+--------------------------------------
+-- Sample Icons
+--------------------------------------
+
+local SAMPLE_COLUMNS = 2
+local SAMPLE_SPELLS = { 445414, 1254572, 159896, 410074 } -- Dungeon teleports, as those have a text
+local sample
+
+local function updateSample()
+	local db = tpm:GetOptions()
+	local size = db["Button:Size"] or 40
+	local step = size + tpm:GetButtonSpacing()
+	for index, button in ipairs(sample.buttons) do
+		local spellId = SAMPLE_SPELLS[index]
+		updateIconButton(button, tpm:GetTeleportIcon("spell", spellId), tpm:GetShortName(spellId), size, db["Button:Text:Size"])
+		local column = (index - 1) % SAMPLE_COLUMNS
+		local row = math.floor((index - 1) / SAMPLE_COLUMNS)
+		button:SetPoint("TOPLEFT", sample, "TOPLEFT", step * column, -step * row)
+	end
+end
+
+-- A few icons that do follow the size, spacing and font size settings
+function Preview:CreateSample(parent)
+	sample = CreateFrame("Frame", nil, parent)
+	sample:SetSize(1, 1)
+	sample.buttons = {}
+	for index = 1, #SAMPLE_SPELLS do
+		sample.buttons[index] = createIconButton(sample)
+		sample.buttons[index]:EnableMouse(false)
+	end
+	sample:SetScript("OnShow", updateSample)
+	return sample
+end
+
 -- Rebuilds the preview from the current settings, if it's on screen
 function Preview:Refresh()
+	if sample and sample:IsVisible() then
+		updateSample()
+	end
 	if dragged or not Preview:IsShown() then -- A drag refreshes when it ends
 		return
 	end
 
 	local enabled = tpm:GetOptions()["Enabled"]
-	buttonSize = tpm:GetOptions()["Button:Size"] or 40
 	columns.LEFT, columns.RIGHT = {}, {}
 	local rows = { LEFT = 0, RIGHT = 0 }
 
@@ -355,10 +393,10 @@ function Preview:Refresh()
 			button = createMenuButton()
 			buttons[index] = button
 		end
-		updateIconButton(button, info.icon, info.text)
+		updateIconButton(button, info.icon, info.text, BUTTON_SIZE, FONT_SIZE)
 		updateState(button, info)
 		if info.houseInfo then
-			tpm.Housing:UpdateFactionCrest(button, info.houseInfo, buttonSize)
+			tpm.Housing:UpdateFactionCrest(button, info.houseInfo, BUTTON_SIZE)
 		else
 			button.factionCrest:Hide()
 		end
@@ -377,8 +415,8 @@ function Preview:Refresh()
 		buttons[index]:Hide()
 	end
 
-	local width = buttonSize * 2 + MENU_WIDTH
-	local height = buttonSize * math.max(rows.LEFT, rows.RIGHT, 5)
+	local width = BUTTON_SIZE * 2 + MENU_WIDTH
+	local height = BUTTON_SIZE * math.max(rows.LEFT, rows.RIGHT, 5)
 	local panelWidth = math.max(width + PADDING * 2, 200)
 	panel:SetWidth(panelWidth)
 	panel.help:SetWidth(panelWidth - PADDING * 2)

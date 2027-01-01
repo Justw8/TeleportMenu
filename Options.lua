@@ -371,7 +371,7 @@ function tpm:LoadOptions()
 	end
 
 	do -- Button page
-		local keys = { "Button:Text:Show", "Button:Text:Size", "Button:Size", "Flyout:Max_Per_Row", "Button:Texture:Zoom", "Button:Order", "Button:Sides", "Button:Hidden" }
+		local keys = { "Button:Text:Show", "Button:Text:Size", "Button:Size", "Button:Spacing", "Flyout:Max_Per_Row", "Button:Texture:Zoom", "Button:Order", "Button:Sides", "Button:Hidden" }
 		local function Pixels(value)
 			return L["%s px"]:format(value)
 		end
@@ -379,12 +379,15 @@ function tpm:LoadOptions()
 		buttonFrame:AddCheckbox("Button:Text:Show", L["ButtonText"], L["ButtonText Tooltip"])
 		buttonFrame:AddSlider("Button:Text:Size", L["BUTTON_FONT_SIZE"], L["BUTTON_FONT_SIZE_TOOLTIP"], 6, 40, 1, Pixels)
 		buttonFrame:AddSlider("Button:Size", L["Icon Size"], L["Icon Size Tooltip"], 10, 75, 1, Pixels)
+		buttonFrame:AddSlider("Button:Spacing", L["Icon Spacing"], L["Icon Spacing Tooltip"], 0, 30, 1, Pixels)
 		buttonFrame:AddSlider("Flyout:Max_Per_Row", L["Icons Per Flyout Row"], L["Icons Per Flyout Row Tooltip"], 1, 20, 1, function(value)
 			return L["%s icons"]:format(value)
 		end)
 		buttonFrame:AddSlider("Button:Texture:Zoom", L["Icon Texture Zoom"], L["Icon Texture Zoom Tooltip"], 0, 0.3, 0.01, function(value)
 			return ("%d%%"):format(value * 100)
 		end)
+		local sampleRow = buttonFrame:AddRow(L["Preview"], L["Icon Preview Tooltip"])
+		tpm.Preview:CreateSample(sampleRow):SetPoint("TOPLEFT", sampleRow.label, "LEFT", CONTROL_OFFSET, 8)
 		buttonFrame:AddDefaultsButton(function()
 			for _, key in ipairs(keys) do
 				options[key] = nil

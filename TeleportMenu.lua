@@ -21,6 +21,11 @@ function tpm:GetButtonSize()
 	return globalWidth, globalHeight
 end
 
+-- The empty space between two buttons
+function tpm:GetButtonSpacing()
+	return db["Button:Spacing"] or 0
+end
+
 local IsSpellKnown = C_SpellBook.IsSpellKnown
 
 local issecretvalue = issecretvalue or function() return false end
@@ -607,6 +612,7 @@ local function createAnchors()
 	buttonsFrameRight.buttonAmount = 0
 	buttonsFrameLeft.buttonAmount = 0
 	local buttonFrameYOffset = globalHeight / 2
+	local rowHeight = globalHeight + tpm:GetButtonSpacing()
 	buttonsFrameLeft:SetPoint("TOPRIGHT", GameMenuFrame,  "TOPLEFT", -globalHeight - 1, -buttonFrameYOffset + 1)
 	buttonsFrameRight:SetPoint("TOPLEFT", GameMenuFrame,  "TOPRIGHT", 0, -buttonFrameYOffset + 1)
 
@@ -622,7 +628,7 @@ local function createAnchors()
 				for _, houseInfo in ipairs(tpm.Housing:GetHouses()) do
 					local button = tpm.Housing:CreateSecureHousingButton(houseInfo)
 					button:SetParent(buttonsFrame)
-					button:SetPoint("LEFT", buttonsFrame, "TOPRIGHT", 0, -globalHeight * buttonsFrame:GetButtonAmount())
+					button:SetPoint("LEFT", buttonsFrame, "TOPRIGHT", 0, -rowHeight * buttonsFrame:GetButtonAmount())
 					buttonsFrame:IncrementButtons()
 				end
 			end
@@ -634,7 +640,7 @@ local function createAnchors()
 			local buttonType, buttonId = getTeleportButton(teleport)
 			if buttonType then
 				local button = tpm.SecureButton:Create(buttonsFrame, buttonType, nil, buttonId --[[@as integer]], teleport.hearthstone)
-				button:SetPoint("LEFT", buttonsFrame, "TOPRIGHT", 0, -globalHeight * buttonsFrame:GetButtonAmount())
+				button:SetPoint("LEFT", buttonsFrame, "TOPRIGHT", 0, -rowHeight * buttonsFrame:GetButtonAmount())
 				if teleport.hearthstone then -- store to replace item later, whichever side it's on
 					buttonsFrameLeft.hearthstoneButton = button
 				end
