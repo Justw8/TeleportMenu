@@ -22,7 +22,7 @@ tpm.settings = {
 		items_in_possession_view = nil,
 		items_to_be_obtained = nil,
 	},
-	current_season = 2,
+	current_season = 2, -- fallback if we can't detect one
 }
 
 local function pack(...)

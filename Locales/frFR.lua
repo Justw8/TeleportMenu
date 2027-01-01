@@ -93,6 +93,8 @@ L["Pit of Saron"] = "PIT"
 --L["Den of Nalorakk"] = "DEN"
 --L["Murder Row"] = "MURDER"
 --L["Altar of Fangs"] = "ALTAR"
+--L["The Stonecore"] = "SC"
+--L["Thraegar's Stand"] = "STAND"
 
 -- Abréviations d'extensions
 L["Wrath of the Lich King"] = "WLK"

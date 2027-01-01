@@ -93,6 +93,8 @@ L["Voidscar Arena"] = "АШБ"
 L["Den of Nalorakk"] = "БН"
 L["Murder Row"] = "ЗД"
 L["Altar of Fangs"] = "АК"
+--L["The Stonecore"] = "SC"
+--L["Thraegar's Stand"] = "STAND"
 
 -- expansion abreviated Text
 L["Wrath of the Lich King"] = "ЛК"

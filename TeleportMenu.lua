@@ -44,6 +44,7 @@ local shortNames = {
 	[410080] = L["The Vortex Pinnacle"],
 	[424142] = L["Throne of the Tides"],
 	[445424] = L["Grim Batol"],
+	[1326101] = L["The Stonecore"], -- Midnight S3
 	-- WLK
 	[1254555] = L["Pit of Saron"],	-- Midnight S1
 	-- MoP
@@ -138,6 +139,7 @@ local shortNames = {
 	[1286807] = L["Den of Nalorakk"], -- Midnight S2
 	[1286809] = L["Murder Row"], -- Midnight S2
 	[1286812] = L["Altar of Fangs"], -- Midnight S2
+	[1326003] = L["Thraegar's Stand"], -- Midnight S3
 	-- Midnight R
 	-- Mage teleports
 	[3561] = L["Stormwind"],
@@ -263,35 +265,73 @@ function tpm:GetIconText(spellId)
 	end
 end
 
+-- Teleports by challenge mode map ID
+local seasonalTeleports = {
+	-- Midnight S1
+	[1] = {
+		[161] = 159898, -- Skyreach XXX 1254557 seems incorrect
+		[402] = 393273, -- Algeth'ar Academy
+		[556] = 1254555, -- Pit of Saron
+		[557] = 1254400, -- Windrunner Spire
+		[558] = 1254572, -- Magisters' Terrace
+		[559] = 1254563, -- Nexus-Point Xenas
+		[560] = 1254559, -- Maisara Caverns
+		[239] = 1254551, -- Seat of the Triumvirate
+	},
+	-- Midnight S2
+	[2] = {
+		[249] = 1286831, -- King's Rest
+		[250] = 1286828, -- Temple of Sethraliss
+		[399] = 393256, -- Ruby Life Pools
+		[584] = 1286801, -- The Blinding Vale
+		[585] = 1286804, -- Voidscar Arena
+		[586] = 1286807, -- Den of Nalorakk
+		[587] = 1286809, -- Murder Row
+		[588] = 1286812, -- Altar of Fangs
+	},
+	-- Midnight S3
+	[3] = {
+		[169] = 159896, -- Iron Docks
+		[251] = 410074, -- The Underrot
+		[380] = 354469, -- Sanguine Depths
+		[403] = 393222, -- Uldaman: Legacy of Tyr
+		[541] = 1326101, -- The Stonecore
+		[558] = 1254572, -- Magisters' Terrace
+		[560] = 1254559, -- Maisara Caverns
+		[593] = 1326003, -- Thraegar's Stand
+	},
+}
+
+-- Picks the season that has the most of the game's current dungeons, since some dungeons return in a later
+-- season. That way a new season doesn't need an update on the day it starts.
+local function updateCurrentSeason(mapIds)
+	local mostMatches = 0
+	for season, teleports in ipairs(seasonalTeleports) do
+		local matches = 0
+		for _, mapId in ipairs(mapIds) do
+			if teleports[mapId] then
+				matches = matches + 1
+			end
+		end
+		if matches > 0 and matches >= mostMatches then -- The newest season wins a tie
+			mostMatches = matches
+			tpm.settings.current_season = season
+		end
+	end
+
+	for _, teleport in ipairs(tpTable) do
+		if teleport.type == "seasonal" then
+			teleport.name = L["Season " .. tpm.settings.current_season]
+		end
+	end
+end
+
 function tpm:UpdateAvailableSeasonalTeleports()
 	local availableSeasonalTeleports = {}
+	local mapIds = C_ChallengeMode.GetMapTable()
+	updateCurrentSeason(mapIds)
 
-	local seasonalTeleports = {
-		-- Midnight S1
-		[1] = {
-			[161] = 159898, -- Skyreach XXX 1254557 seems incorrect
-			[402] = 393273, -- Algeth'ar Academy
-			[556] = 1254555, -- Pit of Saron
-			[557] = 1254400, -- Windrunner Spire
-			[558] = 1254572, -- Magisters' Terrace
-			[559] = 1254563, -- Nexus-Point Xenas
-			[560] = 1254559, -- Maisara Caverns
-			[239] = 1254551, -- Seat of the Triumvirate
-		},
-		-- Midnight S2
-		[2] = {
-			[249] = 1286831, -- King's Rest
-			[250] = 1286828, -- Temple of Sethraliss
-			[399] = 393256, -- Ruby Life Pools
-			[584] = 1286801, -- The Blinding Vale
-			[585] = 1286804, -- Voidscar Arena
-			[586] = 1286807, -- Den of Nalorakk
-			[587] = 1286809, -- Murder Row
-			[588] = 1286812, -- Altar of Fangs
-		},
-	}
-
-	for _, mapId in ipairs(C_ChallengeMode.GetMapTable()) do
+	for _, mapId in ipairs(mapIds) do
 		local spellID = seasonalTeleports[tpm.settings.current_season][mapId]
 		if spellID and IsSpellKnown(spellID) then
 			table.insert(availableSeasonalTeleports, spellID)
