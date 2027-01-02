@@ -194,7 +194,13 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 		-- menu open then, so it can be clicked again to teleport once it's equipped. Checked
 		-- before the click, since equipping changes the state.
 		button:SetScript("PreClick", function(self)
-			self.equipsOnClick = self.buttonType == "item" and C_Item.IsEquippableItem(self.id) and not C_Item.IsEquippedItem(self.id)
+			local isEquippable = self.buttonType == "item" and C_Item.IsEquippableItem(self.id)
+			self.equipsOnClick = isEquippable and not C_Item.IsEquippedItem(self.id)
+			if self.equipsOnClick then
+				tpm.GearReminder:BeforeEquip(self.id)
+			elseif isEquippable then
+				tpm.GearReminder:BeforeTeleport(self.id)
+			end
 		end)
 
 		button:SetScript("PostClick", function(self)

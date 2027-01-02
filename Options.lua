@@ -349,7 +349,7 @@ function tpm:LoadOptions()
 	end
 
 	do -- General page
-		local keys = { "Enabled", "Teleports:Mage:Reverse", "General:AutoClose", "Teleports:Seasonal:Only" }
+		local keys = { "Enabled", "Teleports:Mage:Reverse", "General:AutoClose", "General:GearReminder", "Teleports:Seasonal:Only" }
 		-- Character Settings are not reset by Defaults: it chooses where settings are stored, it isn't a setting itself
 		generalFrame:AddToggle(L["Character Settings"], L["Character Settings Tooltip"], function()
 			return tpm:IsUsingCharacterSettings()
@@ -361,6 +361,12 @@ function tpm:LoadOptions()
 		generalFrame:AddCheckbox("Enabled", L["Enabled"], L["Enable Tooltip"])
 		generalFrame:AddCheckbox("Teleports:Mage:Reverse", L["Reverse Mage Flyouts"], L["Reverse Mage Flyouts Tooltip"])
 		generalFrame:AddCheckbox("General:AutoClose", L["Auto Close"], L["Auto Close Tooltip"])
+		generalFrame:AddToggle(L["Gear Reminder"], L["Gear Reminder Tooltip"], function()
+			return options["General:GearReminder"]
+		end, function(checked)
+			options["General:GearReminder"] = checked
+			tpm.GearReminder:Update()
+		end)
 		generalFrame:AddCheckbox("Teleports:Seasonal:Only", L["Seasonal Teleports"], L["Seasonal Teleports Toggle Tooltip"])
 		generalFrame:AddDefaultsButton(function()
 			for _, key in ipairs(keys) do

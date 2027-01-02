@@ -31,6 +31,7 @@ Data\Data.xml
 Buttons\Preview.lua
 Options.lua
 Buttons\Tooltip.lua
+Buttons\GearReminder.lua
 Buttons\SecureButton.lua
 Buttons\HearthstoneMacro.lua
 Buttons\Flyout.lua

@@ -7,6 +7,7 @@ local GetItemNameByID, GetItemIconByID, sort, push = C_Item.GetItemNameByID, C_I
 tpm.SettingsBase = {
 	["Enabled"] = true,
 	["General:AutoClose"] = true,
+	["General:GearReminder"] = true,
 	["Teleports:Seasonal:Only"] = false,
 	["Teleports:Mage:Reverse"] = false,
 	["Teleports:Hearthstone"] = "none",
